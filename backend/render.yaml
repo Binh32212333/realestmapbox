@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: realestmapbox-backend
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false
+      - key: MAPBOX_TOKEN
+        sync: false
+      - key: MAPBOX_CACHE_TTL_SECONDS
+        value: 86400
+      - key: FRONTEND_URL
+        value: https://lamag.vn
+      - key: CORS_ORIGIN
+        value: https://lamag.vn,https://www.lamag.vn
+      - key: CITY_CENTER_LAT
+        value: 10.77653
+      - key: CITY_CENTER_LON
+        value: 106.700981
+      - key: AIRPORT_LAT
+        value: 10.813294
+      - key: AIRPORT_LON
+        value: 106.662476
+      - key: TRAIN_STATION_LAT
+        value: 10.782889
+      - key: TRAIN_STATION_LON
+        value: 106.698593
+
+databases:
+  - name: realestmapbox-db
+    databaseName: realestmap
+    user: realest_user
+    plan: starter
+

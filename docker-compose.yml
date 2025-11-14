@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: realestmap-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: realest_user
+      POSTGRES_PASSWORD: realest_password
+      POSTGRES_DB: realestmap
+    ports:
+      - "15432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U realest_user -d realestmap"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: realestmap-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgres://realest_user:realest_password@db:5432/realestmap
+    ports:
+      - "4000:4000"
+    command: ["sh", "-c", "npm run migrate && npm run start"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: realestmap-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env
+    environment:
+      VITE_API_BASE_URL: "http://localhost:4000/api"
+    ports:
+      - "5173:4173"
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "4173"]
+
+volumes:
+  db_data:
+
